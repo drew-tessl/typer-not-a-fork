@@ -12,6 +12,11 @@ app = mod.app
 runner = CliRunner()
 
 
+@pytest.fixture(autouse=True)
+def reset_state(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setitem(mod.state, "verbose", False)
+
+
 def test_help():
     result = runner.invoke(app, ["--help"])
     assert result.exit_code == 0
@@ -33,6 +38,9 @@ def test_create():
     result = runner.invoke(app, ["create", "Camila"])
     assert result.exit_code == 0
     assert "Creating user: Camila" in result.output
+    assert "Will write verbose output" not in result.output
+    assert "About to create a user" not in result.output
+    assert "Just created a user" not in result.output
 
 
 def test_create_verbose():
@@ -48,6 +56,9 @@ def test_delete():
     result = runner.invoke(app, ["delete", "Camila"])
     assert result.exit_code == 0
     assert "Deleting user: Camila" in result.output
+    assert "Will write verbose output" not in result.output
+    assert "About to delete a user" not in result.output
+    assert "Just deleted a user" not in result.output
 
 
 def test_delete_verbose():
